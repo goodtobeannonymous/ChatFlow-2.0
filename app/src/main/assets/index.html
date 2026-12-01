@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071321">
+<title>ChatFlow 2.0</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand-mark">✦</div>
+    <div class="brand-copy"><div class="brand">ChatFlow</div><div class="tagline">Your conversations, beautifully remembered.</div></div>
+    <button class="icon-btn" id="quickAppearance" aria-label="Appearance">◐</button>
+  </header>
+
+  <main>
+    <section class="screen active" id="archives">
+      <div class="welcome-row">
+        <div><div class="eyebrow">YOUR PRIVATE SPACE</div><h1>Good evening.</h1><p class="muted">A place for the conversations worth keeping.</p></div>
+        <div class="orb">✧</div>
+      </div>
+      <label class="import-card" for="chatFile">
+        <span class="upload-icon">↑</span>
+        <span class="import-title">Import a conversation</span>
+        <span class="import-sub">Choose a WhatsApp-style .txt export</span>
+        <span class="import-action">Choose file <b>→</b></span>
+      </label>
+      <input id="chatFile" type="file" accept=".txt,text/plain">
+      <div class="privacy-note"><span class="privacy-dot"></span><span id="importStatus">Your archive stays on this device.</span></div>
+      <div class="section-heading"><div><div class="eyebrow">YOUR ARCHIVES</div><h2>Recent conversations</h2></div><span class="count-pill" id="archiveCount">0</span></div>
+      <div id="archiveList" class="archive-list">
+        <div class="empty-card"><div class="empty-icon">⌁</div><b>Your archive starts here</b><span>Import a chat export to see it appear in this space.</span></div>
+      </div>
+      <div class="feature-strip"><span class="feature-icon">✦</span><div><b>Made for memories</b><small>Private, local and distraction-free.</small></div></div>
+    </section>
+
+    <section class="screen" id="search">
+      <div class="page-heading"><div class="eyebrow">FIND A MOMENT</div><h1>Search</h1><p>Search across your imported conversations.</p></div>
+      <div class="search-box"><span>⌕</span><input id="globalSearch" type="search" placeholder="Search messages…"></div>
+      <div id="searchResults" class="results-empty">Import a conversation to search its messages.</div>
+    </section>
+
+    <section class="screen" id="insights">
+      <div class="page-heading"><div class="eyebrow">THE BIG PICTURE</div><h1>Insights</h1><p>Small patterns from the conversations you keep.</p></div>
+      <div class="insight-grid">
+        <article class="insight-card"><span>Total messages</span><strong id="totalMessages">0</strong><small>In the current archive</small></article>
+        <article class="insight-card"><span>Participants</span><strong id="participantCount">0</strong><small>People identified</small></article>
+      </div>
+      <div class="glass-panel"><div class="panel-title">Archive activity</div><div class="activity-placeholder"><div class="activity-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><small class="muted">Detailed charts arrive in a later Alpha.</small></div>
+      <div class="glass-panel"><div class="panel-title">Privacy first</div><p class="muted">ChatFlow reads imported text locally. It does not upload your conversations.</p></div>
+    </section>
+
+    <section class="screen" id="appearance">
+      <div class="page-heading"><div class="eyebrow">MAKE IT YOURS</div><h1>Appearance</h1><p>A calm default, with room to make it your own.</p></div>
+      <div class="setting-label">YOUR THEME</div>
+      <div class="theme-grid">
+        <button class="theme-choice selected" data-theme="liquid"><span class="theme-swatch liquid"></span><b>Liquid Glass</b><small>Frosted · Cyan violet</small></button>
+        <button class="theme-choice" data-theme="amoled"><span class="theme-swatch amoled"></span><b>AMOLED</b><small>Pure dark · Minimal</small></button>
+        <button class="theme-choice" data-theme="pearl"><span class="theme-swatch pearl"></span><b>Pearl</b><small>Clean · Soft</small></button>
+        <button class="theme-choice" data-theme="aurora"><span class="theme-swatch aurora"></span><b>Aurora</b><small>Violet · Gradient</small></button>
+        <button class="theme-choice" data-theme="forest"><span class="theme-swatch forest"></span><b>Forest</b><small>Deep green · Natural</small></button>
+      </div>
+      <div class="glass-panel settings-teaser"><div class="panel-title">Liquid Glass controls</div><p class="muted">Frost, transparency, glow and depth controls are planned for Alpha 2.</p><span class="coming-pill">COMING IN ALPHA 2</span></div>
+      <div class="glass-panel"><div class="panel-title">About ChatFlow</div><p class="muted">Alpha 1 · Local-first conversation archive.</p></div>
+    </section>
+
+    <section class="screen" id="reader">
+      <div class="reader-head"><button class="back-btn" id="readerBack">‹</button><div class="reader-avatar">C</div><div class="reader-title"><b id="readerTitle">Conversation</b><small id="readerSubtitle">Private archive</small></div></div>
+      <div class="reader-search"><input id="chatSearch" type="search" placeholder="Find in this conversation…"></div>
+      <div id="messages" class="messages"><div class="empty-card">Choose an archive to open its messages.</div></div>
+    </section>
+  </main>
+
+  <nav class="bottom-dock" aria-label="Main navigation">
+    <button class="dock-item active" data-screen="archives"><span>⌂</span><small>Archives</small></button>
+    <button class="dock-item" data-screen="search"><span>⌕</span><small>Search</small></button>
+    <button class="dock-item" data-screen="insights"><span>◫</span><small>Insights</small></button>
+    <button class="dock-item" data-screen="appearance"><span>◉</span><small>Style</small></button>
+  </nav>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
