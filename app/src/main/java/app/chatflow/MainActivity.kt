@@ -1,72 +1,64 @@
 package com.chatflow.app
 
 import android.app.Activity
+import android.os.Bundle
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.content.Intent
 import android.net.Uri
-import android.os.Bundle
-import android.webkit.*
-import androidx.activity.OnBackPressedCallback
+import android.provider.OpenableColumns
+import android.widget.Toast
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
-    private var chooser: ValueCallback<Array<Uri>>? = null
-    private val pickFile = 41
+    private val pickTextFile = 4102
 
-    @Suppress("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         web = WebView(this)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.allowFileAccess = true
-        web.settings.allowContentAccess = true
-        web.settings.loadWithOverviewMode = true
-        web.settings.useWideViewPort = true
-        web.webChromeClient = object : WebChromeClient() {
-            override fun onShowFileChooser(
-                view: WebView?,
-                filePathCallback: ValueCallback<Array<Uri>>?,
-                fileChooserParams: FileChooserParams?
-            ): Boolean {
-                chooser?.onReceiveValue(null)
-                chooser = filePathCallback
-                val intent = fileChooserParams?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).apply {
-                    type = "*/*"
-                    addCategory(Intent.CATEGORY_OPENABLE)
-                }
-                return try {
-                    startActivityForResult(intent, pickFile)
-                    true
-                } catch (_: Exception) {
-                    chooser?.onReceiveValue(null)
-                    chooser = null
-                    false
-                }
-            }
-        }
         web.webViewClient = WebViewClient()
-        web.setBackgroundColor(android.graphics.Color.rgb(6, 18, 31))
+        web.webChromeClient = WebChromeClient()
+        web.addJavascriptInterface(Bridge(), "ChatFlow")
         setContentView(web)
         web.loadUrl("file:///android_asset/index.html")
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (web.canGoBack()) web.goBack() else finish()
-            }
-        })
     }
 
-    @Deprecated("Deprecated in Android")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == pickFile) {
-            val result = if (resultCode == RESULT_OK && data?.data != null) arrayOf(data.data!!) else null
-            chooser?.onReceiveValue(result)
-            chooser = null
+    inner class Bridge {
+        @JavascriptInterface
+        fun chooseImport() {
+            runOnUiThread {
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "*/*"
+                    putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/plain", "text/csv", "application/json"))
+                }
+                startActivityForResult(intent, pickTextFile)
+            }
         }
     }
 
-    override fun onDestroy() {
-        web.destroy()
-        super.onDestroy()
+    @Deprecated("Deprecated in Android API")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == pickTextFile && resultCode == RESULT_OK) {
+            val uri: Uri = data?.data ?: return
+            try {
+                val content = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: ""
+                val safe = org.json.JSONObject.quote(content)
+                web.evaluateJavascript("window.ChatFlowImport && window.ChatFlowImport($safe);", null)
+                Toast.makeText(this, "Import completed", Toast.LENGTH_SHORT).show()
+            } catch (_: Exception) {
+                Toast.makeText(this, "Could not read this file", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    override fun onBackPressed() {
+        if (::web.isInitialized && web.canGoBack()) web.goBack() else super.onBackPressed()
     }
 }
