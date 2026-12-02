@@ -3,18 +3,13 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 android {
-    namespace 'app.chatflow'
+    namespace 'com.chatflow.app'
     compileSdk 35
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
-    kotlinOptions { jvmTarget = '17' }
     defaultConfig {
-        applicationId 'app.chatflow'
+        applicationId 'com.chatflow.app'
         minSdk 23
         targetSdk 35
         versionCode 2
-        versionName '2.0-alpha1'
+        versionName '2.0-alpha2'
     }
 }
