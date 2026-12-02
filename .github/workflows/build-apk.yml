@@ -1,10 +1,8 @@
-
 name: Build ChatFlow 2.0 Alpha 2 APK
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -14,53 +12,34 @@ jobs:
   build:
     name: Build Android APK
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Java
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: 'platform-tools'
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Setup Gradle
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Locate Android project
-        id: project
-        shell: bash
-        run: |
-          PROJECT_FILE=$(find . -type f \( \
-            -name settings.gradle -o \
-            -name settings.gradle.kts \
-          \) -not -path '*/.gradle/*' | head -n 1)
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug
 
-          if [ -z "$PROJECT_FILE" ]; then
-            echo "ERROR: settings.gradle not found!"
-            exit 1
-          fi
-
-          PROJECT_DIR=$(dirname "$PROJECT_FILE")
-          echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
-          echo "Android project found: $PROJECT_DIR"
-
-      - name: Build Debug APK
-        working-directory: ${{ steps.project.outputs.dir }}
-        run: gradle assembleDebug
-
-      - name: Upload Alpha 2 APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ChatFlow-2.0-Alpha-2
-          path: '**/build/outputs/apk/debug/*.apk'
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
