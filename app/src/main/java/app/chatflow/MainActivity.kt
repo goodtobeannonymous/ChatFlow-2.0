@@ -1,95 +1,72 @@
-package app.chatflow
+package com.chatflow.app
 
 import android.app.Activity
-import android.os.Bundle
 import android.content.Intent
 import android.net.Uri
-import android.webkit.WebChromeClient
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import android.webkit.ValueCallback
-import android.view.WindowManager
-import android.graphics.Color
+import android.os.Bundle
+import android.webkit.*
+import androidx.activity.OnBackPressedCallback
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
-    private var filePathCallback: ValueCallback<Array<Uri>>? = null
-    private val filePickerRequest = 1001
+    private var chooser: ValueCallback<Array<Uri>>? = null
+    private val pickFile = 41
 
     @Suppress("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(5, 13, 24)
-        window.navigationBarColor = Color.rgb(5, 13, 24)
-        window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS or WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
-        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
-        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-
         web = WebView(this)
-        web.setBackgroundColor(Color.rgb(5, 13, 24))
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.allowFileAccess = true
         web.settings.allowContentAccess = true
-        web.settings.setSupportZoom(false)
-
-        web.setOnApplyWindowInsetsListener { view, insets ->
-            val top = if (android.os.Build.VERSION.SDK_INT >= 30) {
-                insets.getInsets(android.view.WindowInsets.Type.statusBars()).top
-            } else {
-                @Suppress("DEPRECATION")
-                insets.systemWindowInsetTop
-            }
-            val bottom = if (android.os.Build.VERSION.SDK_INT >= 30) {
-                insets.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom
-            } else {
-                @Suppress("DEPRECATION")
-                insets.systemWindowInsetBottom
-            }
-            view.setPadding(0, top, 0, bottom)
-            insets
-        }
-
+        web.settings.loadWithOverviewMode = true
+        web.settings.useWideViewPort = true
         web.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(
-                webView: WebView?,
-                callback: ValueCallback<Array<Uri>>?,
-                params: FileChooserParams?
+                view: WebView?,
+                filePathCallback: ValueCallback<Array<Uri>>?,
+                fileChooserParams: FileChooserParams?
             ): Boolean {
-                filePathCallback?.onReceiveValue(null)
-                filePathCallback = callback
-                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                chooser?.onReceiveValue(null)
+                chooser = filePathCallback
+                val intent = fileChooserParams?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).apply {
+                    type = "*/*"
                     addCategory(Intent.CATEGORY_OPENABLE)
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/plain", "application/octet-stream"))
                 }
                 return try {
-                    startActivityForResult(Intent.createChooser(intent, "Select chat export"), filePickerRequest)
+                    startActivityForResult(intent, pickFile)
                     true
                 } catch (_: Exception) {
-                    filePathCallback?.onReceiveValue(null)
-                    filePathCallback = null
+                    chooser?.onReceiveValue(null)
+                    chooser = null
                     false
                 }
             }
         }
         web.webViewClient = WebViewClient()
+        web.setBackgroundColor(android.graphics.Color.rgb(6, 18, 31))
         setContentView(web)
         web.loadUrl("file:///android_asset/index.html")
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (web.canGoBack()) web.goBack() else finish()
+            }
+        })
     }
 
     @Deprecated("Deprecated in Android")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == filePickerRequest) {
+        if (requestCode == pickFile) {
             val result = if (resultCode == RESULT_OK && data?.data != null) arrayOf(data.data!!) else null
-            filePathCallback?.onReceiveValue(result)
-            filePathCallback = null
+            chooser?.onReceiveValue(result)
+            chooser = null
         }
     }
 
-    @Deprecated("Deprecated in Android")
-    override fun onBackPressed() {
-        if (::web.isInitialized && web.canGoBack()) web.goBack() else super.onBackPressed()
+    override fun onDestroy() {
+        web.destroy()
+        super.onDestroy()
     }
 }
