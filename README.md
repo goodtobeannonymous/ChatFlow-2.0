@@ -1,35 +1,28 @@
-[README.md](https://github.com/user-attachments/files/35694651/README.md)
-# ChatFlow 2.0 — Alpha 1
+[Uploading README.md…]()
+# ChatFlow 2.0 — Alpha 2
 
-A separate development line for ChatFlow. The original ChatFlow repository is not modified.
+A refreshed Android conversation archive with two-sided chat rendering, editable participant identity, avatar selection, premium themes, glass intensity controls, search, and local conversation insights.
 
-## Alpha 1 scope
-- New Liquid Glass-inspired application shell.
-- Four destinations: Archives, Search, Insights and Appearance.
-- Floating bottom dock.
-- Five selectable visual presets: Liquid Glass, AMOLED, Pearl, Aurora and Forest.
-- Local TXT import for the currently supported WhatsApp-style timestamp format.
-- Basic conversation reader and IndexedDB-based local archive persistence.
-- Android WebView wrapper and GitHub Actions APK build.
+## Build
+- Android Studio: open this folder and let Gradle sync.
+- JDK: 17
+- Android Gradle Plugin: 8.7.3
+- Gradle: 8.9
+- Compile / Target SDK: 35
+- Minimum SDK: 23
 
-## Build an APK with GitHub Actions
-1. Create a new empty GitHub repository, for example `ChatFlow-2.0`.
-2. Upload the contents of this folder to the repository root (not the containing folder).
-3. Open Actions and run **Build ChatFlow 2.0 Alpha 1 APK**, or push to `main`.
-4. Download the `ChatFlow-2.0-Alpha1-debug-apk` artifact from the completed workflow.
+GitHub Actions workflow: `.github/workflows/build-apk.yml`. Push to `main` or run it manually. Download the `ChatFlow-2.0-Alpha2-debug-apk` artifact.
 
-## Local build
-Requires JDK 17, Android SDK Platform 35 and Gradle 8.9:
+## Import format
+The importer accepts TXT and JSON files. JSON may be a message array or an object containing `messages`, `conversation`, `chat`, or `data`. Message fields supported include `sender/from/author/name/participant`, `text/message/content/body`, and `date/timestamp/time/datetime`.
 
-```bash
-gradle assembleDebug
-```
+For TXT, the most reliable format is one message per line:
+`2026-11-26 05:20 - Sender Name: Message text`
 
-## Important Alpha 1 limitations
-- The importer currently supports the WhatsApp-style timestamp format documented in the original ChatFlow README. Messenger and Instagram export parsers are not included yet.
-- The reader renders the latest 180 messages at a time; full pagination and advanced charts are later milestones.
-- Liquid Glass adjustment sliders and platform-specific bubble accents are planned for Alpha 2.
-- This is source code for an early alpha. Build and test on a device before treating it as a release.
+After importing, open Archives and choose which participant represents you. Your messages appear on the right; everyone else appears on the left. The conversation name and contact avatar are editable.
 
-## Privacy
-Imported text is processed in the WebView and saved in app-local browser storage. The app has no network API or analytics integration. Android backup is disabled in the manifest.
+## Notes
+- Data is stored locally in WebView local storage on the device.
+- This is an offline archive viewer, not a live WhatsApp/Messenger/Instagram client.
+- Alpha 2's importer is deliberately generic. Some platform export formats may need a dedicated parser in a later update.
+- Analytics use timestamps when the imported file provides them. Missing timestamps are not guessed.
