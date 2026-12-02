@@ -16,30 +16,25 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Download repository
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Configure Java
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      # 3. Install Android SDK
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools'
 
-      # 4. Install Gradle directly (no wrapper required)
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      # 5. Locate Android project
       - name: Locate Android project
         id: project
         shell: bash
@@ -56,15 +51,12 @@ jobs:
 
           PROJECT_DIR=$(dirname "$PROJECT_FILE")
           echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
-
           echo "Android project found: $PROJECT_DIR"
 
-      # 6. Build APK
       - name: Build Debug APK
         working-directory: ${{ steps.project.outputs.dir }}
         run: gradle assembleDebug
 
-      # 7. Upload APK
       - name: Upload Alpha 2 APK
         uses: actions/upload-artifact@v4
         with:
@@ -72,16 +64,3 @@ jobs:
           path: '**/build/outputs/apk/debug/*.apk'
           if-no-files-found: error
           retention-days: 14
-
-android {
-    // Keep your existing configuration here.
-
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = '17'
-    }
-}
